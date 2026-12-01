@@ -15,7 +15,31 @@ sns.set_theme(style="whitegrid")
 BLUE, ORANGE, GREEN, RED = "#2F5D9E", "#E08A2E", "#3C9D6B", "#C8453F"
 TIER_COL = {"Low": RED, "Mid": ORANGE, "High": GREEN}
 LEVELS = ["Beginner", "Intermediate", "Advanced"]
-DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "EduPro_Online_Platform.xlsx")
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def find_data_file():
+    # Look for the Excel file in the usual places, then anywhere in the repo.
+    for sub in ("data", ""):
+        for name in ("EduPro_Online_Platform.xlsx",):
+            f = os.path.join(APP_DIR, sub, name)
+            if os.path.exists(f):
+                return f
+    for root, _, files in os.walk(APP_DIR):
+        for fn in files:
+            if fn.lower().endswith(".xlsx") and "edupro" in fn.lower():
+                return os.path.join(root, fn)
+    for root, _, files in os.walk(APP_DIR):
+        for fn in files:
+            if fn.lower().endswith(".xlsx"):
+                return os.path.join(root, fn)
+    return None
+
+
+DATA_PATH = find_data_file()
+if DATA_PATH is None:
+    st.error("Excel data file not found. Please upload EduPro_Online_Platform.xlsx to the data/ folder of the GitHub repo.")
+    st.stop()
 
 
 # ----------------------------------------------------------------------------- DATA
