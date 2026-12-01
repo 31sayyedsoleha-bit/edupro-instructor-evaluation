@@ -1,4 +1,3 @@
-"""
 EduPro - Instructor Performance & Course Quality Dashboard
 Run:  streamlit run app.py
 """
@@ -117,7 +116,7 @@ with tab1:
     plt.close(fig)
     show_cols = ["TeacherName", "Expertise", "Gender", "YearsOfExperience", "TeacherRating", "Tier", "CoursesTaught", "Enrollments",
                  "AvgCourseRating", "RatingConsistencyIndex"]
-    st.dataframe(lb[show_cols].round(2), use_container_width=True, hide_index=True)
+    st.dataframe(lb[show_cols].round(2), hide_index=True)
 
 # ----------------------------------------------------------------------------- TAB 2 EXPERIENCE
 with tab2:
@@ -145,7 +144,7 @@ with tab2:
     ax.legend(loc="lower right")
     st.pyplot(fig)
     plt.close(fig)
-    st.dataframe(bt, use_container_width=True)
+    st.dataframe(bt)
 
 # ----------------------------------------------------------------------------- TAB 3 COURSE QUALITY
 with tab3:
@@ -161,11 +160,11 @@ with tab3:
     cat_t = courses_f.groupby("CourseCategory").CourseRating.agg(["mean", "std", "count"]).round(2).sort_values("mean", ascending=False)
     cat_t.columns = ["Mean rating", "Std dev", "Courses"]
     c2.markdown("**Rating by category**")
-    c2.dataframe(cat_t, use_container_width=True)
+    c2.dataframe(cat_t)
     lvl_t = courses_f.groupby("CourseLevel").CourseRating.agg(["mean", "std", "count"]).round(2).reindex(LEVELS).dropna(how="all")
     lvl_t.columns = ["Mean rating", "Std dev", "Courses"]
     c2.markdown("**Rating by level**")
-    c2.dataframe(lvl_t, use_container_width=True)
+    c2.dataframe(lvl_t)
 
     st.markdown("**Instructor gender vs course level**")
     gl = m.groupby(["Gender", "CourseLevel"]).CourseRating.mean().unstack().reindex(columns=LEVELS)
@@ -194,7 +193,7 @@ with tab4:
     ax.legend()
     st.pyplot(fig)
     plt.close(fig)
-    st.dataframe(ex, use_container_width=True)
+    st.dataframe(ex)
     st.info("A **positive gap** means instructors are rated higher than the courses they are linked to (possible content/curriculum issue). "
             "A **negative gap** means strong courses but weaker instructor ratings (possible delivery/training need). "
             "Expertise areas with 1-2 instructors should be interpreted with caution.")
@@ -214,7 +213,7 @@ with tab5:
         ax.set(title=ttl)
         col.pyplot(fig)
         plt.close(fig)
-    st.dataframe(tier_t, use_container_width=True)
+    st.dataframe(tier_t)
     top2 = tt.nlargest(2, "Enrollments")
     share = 100 * top2.Enrollments.sum() / tt.Enrollments.sum()
     st.warning(f"**Enrollment concentration:** the 2 most-enrolled instructors ({', '.join(top2.TeacherName)}) account for "
@@ -230,7 +229,7 @@ with tab5:
 # ----------------------------------------------------------------------------- TAB 6 DATA
 with tab6:
     st.subheader("Instructor-level data (current filter)")
-    st.dataframe(tt.round(3), use_container_width=True, hide_index=True)
+    st.dataframe(tt.round(3), hide_index=True)
     st.download_button("Download instructor table (CSV)", tt.round(3).to_csv(index=False).encode("utf-8"),
                        "edupro_instructor_metrics.csv", "text/csv")
     st.caption("Mapping note: Transactions is the bridge table linking TeacherID and CourseID. A course appears with several instructors, "
